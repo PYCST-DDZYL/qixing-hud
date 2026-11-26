@@ -578,7 +578,10 @@ public class MainActivity extends Activity {
                             : L.t("点一个地点就出发，眼镜会同步显示", "Tap a place to go; your glasses follow along"));
                 });
             } catch (Exception e) {
-                ui.post(() -> info.setText(L.t("搜索失败：请检查手机网络（", "Search failed. Check the network (") + why(e) + L.t("）", ")")));
+                ui.post(() -> info.setText(e instanceof IllegalArgumentException
+                        ? L.t("坐标超出范围：纬度需在 -90 到 90、经度需在 -180 到 180 之间",
+                                "Coordinates out of range: latitude -90 to 90, longitude -180 to 180")
+                        : L.t("搜索失败：请检查手机网络（", "Search failed. Check the network (") + why(e) + L.t("）", ")")));
             }
         });
     }

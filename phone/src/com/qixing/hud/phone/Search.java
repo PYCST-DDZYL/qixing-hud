@@ -9,8 +9,6 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Free place search: Photon (komoot) first, OSM Nominatim as fallback. No keys. */
 final class Search {
@@ -42,19 +40,16 @@ final class Search {
         }
     }
 
-    private static final Pattern COORD =
-            Pattern.compile("^\\s*(-?\\d{1,2}(?:\\.\\d+)?)\\s*[,，\\s]\\s*(-?\\d{1,3}(?:\\.\\d+)?)\\s*$");
-
     private Search() {}
 
     static List<Place> search(String q, double nearLat, double nearLon, boolean haveNear) throws Exception {
         List<Place> out = new ArrayList<>();
-        Matcher m = COORD.matcher(q);
-        if (m.matches()) {
+        double[] coord = Coordinates.parse(q);
+        if (coord != null) {
             Place p = new Place();
-            p.lat = Double.parseDouble(m.group(1));
-            p.lon = Double.parseDouble(m.group(2));
-            p.name = L.t("坐标 ", "Point ") + m.group(1) + "," + m.group(2);
+            p.lat = coord[0];
+            p.lon = coord[1];
+            p.name = L.t("坐标 ", "Point ") + q.trim();
             p.addr = "";
             out.add(p);
             return out;
