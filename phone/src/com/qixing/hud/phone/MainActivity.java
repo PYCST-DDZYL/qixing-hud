@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
         TextView title = text(26, TEXT, true);
         title.setText(L.t("骑行导航", "Bike Nav HUD"));
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        settingsBtn = button(settingsOpen ? L.t("完成", "Done") : L.t("设置", "Settings"), 0, GREEN, LINE, 36, v -> {
+        settingsBtn = button(settingsOpen ? L.t("完成", "Done") : L.t("设置", "Settings"), 0, GREEN, LINE, 48, v -> {
             settingsOpen = !settingsOpen;
             settingsBtn.setText(settingsOpen ? L.t("完成", "Done") : L.t("设置", "Settings"));
             setButtons();
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
             return false;
         });
         searchRow.addView(query, new LinearLayout.LayoutParams(0, -2, 1));
-        searchRow.addView(button(L.t("搜索", "Search"), GREEN, ON_GREEN, 0, 44, v -> doSearch()));
+        searchRow.addView(button(L.t("搜索", "Search"), GREEN, ON_GREEN, 0, 48, v -> doSearch()));
         root.addView(searchRow, lp(-1, -2, 0, 12));
 
         info = text(14, TEXT2, false);
@@ -328,7 +328,7 @@ public class MainActivity extends Activity {
         langLabel.setText(L.t("语言", "Language"));
         langRow.addView(langLabel, new LinearLayout.LayoutParams(0, -2, 1));
         // Shows the language you would switch to.
-        langRow.addView(button(L.en ? "中文" : "English", 0, GREEN, LINE, 36, v -> {
+        langRow.addView(button(L.en ? "中文" : "English", 0, GREEN, LINE, 48, v -> {
             String to = L.en ? "zh" : "en";
             prefs.edit().putString("lang", to).apply();
             L.apply(to);
@@ -359,6 +359,8 @@ public class MainActivity extends Activity {
         TextView quit = text(15, RED, false);
         quit.setText(L.t("退出骑行导航", "Quit"));
         quit.setPadding(0, dp(14), 0, dp(10));
+        quit.setMinHeight(dp(48));
+        quit.setGravity(Gravity.CENTER_VERTICAL);
         quit.setOnClickListener(v -> {
             if (NavService.I != null) NavService.I.stopNav();
             ui.postDelayed(() -> {
@@ -424,6 +426,8 @@ public class MainActivity extends Activity {
             star.setText(p.fav ? "★" : "☆");
             star.setGravity(Gravity.CENTER);
             star.setPadding(dp(12), dp(4), dp(2), dp(4));
+            star.setMinWidth(dp(48));
+            star.setMinHeight(dp(48));
             star.setFocusable(false);
             star.setContentDescription(p.fav ? L.t("取消收藏", "Remove from saved places") : L.t("收藏", "Save this place"));
             star.setOnClickListener(v -> toggleFav(p));
