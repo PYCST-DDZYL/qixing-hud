@@ -67,6 +67,8 @@ public class MainActivity extends Activity {
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
     private boolean serviceStarted;
     private boolean testHandled;
+    private int searchGeneration;
+    private int routeGeneration;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -83,6 +85,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        searchGeneration++;
+        routeGeneration++;
         ui.removeCallbacksAndMessages(null);
         bg.shutdownNow();
         super.onDestroy();
@@ -559,6 +563,8 @@ public class MainActivity extends Activity {
     }
 
     private void doSearch() {
+        final int request = ++searchGeneration;
+        routeGeneration++; // A new destination search supersedes a route still being planned.
         final String q = query.getText().toString().trim();
         hideKeyboard();
         if (q.isEmpty()) {
@@ -573,15 +579,19 @@ public class MainActivity extends Activity {
                 List<Search.Place> r = Search.search(q,
                         near == null ? 0 : near.getLatitude(), near == null ? 0 : near.getLongitude(), near != null);
                 ui.post(() -> {
+                    if (request != searchGeneration) return;
                     showPlaces(r, near);
                     info.setText(r.isEmpty() ? L.t("没有找到，换个说法试试（英文地名更容易搜到）", "Nothing found. Try different words.")
                             : L.t("点一个地点就出发，眼镜会同步显示", "Tap a place to go; your glasses follow along"));
                 });
             } catch (Exception e) {
-                ui.post(() -> info.setText(e instanceof IllegalArgumentException
-                        ? L.t("坐标超出范围：纬度需在 -90 到 90、经度需在 -180 到 180 之间",
-                                "Coordinates out of range: latitude -90 to 90, longitude -180 to 180")
-                        : L.t("搜索失败：请检查手机网络（", "Search failed. Check the network (") + why(e) + L.t("）", ")")));
+                ui.post(() -> {
+                    if (request != searchGeneration) return;
+                    info.setText(e instanceof IllegalArgumentException
+                            ? L.t("坐标超出范围：纬度需在 -90 到 90、经度需在 -180 到 180 之间",
+                                    "Coordinates out of range: latitude -90 to 90, longitude -180 to 180")
+                            : L.t("搜索失败：请检查手机网络（", "Search failed. Check the network (") + why(e) + L.t("）", ")"));
+                });
             }
         });
     }
@@ -600,6 +610,7 @@ public class MainActivity extends Activity {
     }
 
     private void showRecents() {
+        searchGeneration++; // Returning to saved places cancels any search result still in flight.
         List<Search.Place> r = new ArrayList<>();
         NavService s = NavService.I;
         SharedPreferences sp = getSharedPreferences("p", MODE_PRIVATE);
@@ -715,20 +726,27 @@ public class MainActivity extends Activity {
             return;
         }
         info.setText(L.t("正在规划去 ", "Planning a route to ") + p.name + L.t(" 的骑行路线…", " …"));
+        final int request = ++routeGeneration;
         pending = null;
         setButtons();
         bg.execute(() -> {
             try {
                 Route r = Router.fetch(l.getLatitude(), l.getLongitude(), p.lat, p.lon, p.name);
-                ui.post(() -> go(r, p, ""));
+                ui.post(() -> {
+                    if (request == routeGeneration) go(r, p, "");
+                });
             } catch (Exception e) {
                 // No network: an unfinished ride can still go on with the route saved when it started.
                 Route saved = p.resume ? NavService.loadSavedRoute(this, p.name, p.lat, p.lon) : null;
                 if (saved != null) {
-                    ui.post(() -> go(saved, p, L.t("\n没有网络：使用上次保存的路线。骑错路时要有网才能重新规划",
-                            "\nNo network: using the saved route. Rerouting needs a connection.")));
+                    ui.post(() -> {
+                        if (request == routeGeneration) go(saved, p, L.t("\n没有网络：使用上次保存的路线。骑错路时要有网才能重新规划",
+                                "\nNo network: using the saved route. Rerouting needs a connection."));
+                    });
                 } else {
-                    ui.post(() -> info.setText(L.t("路线规划失败：请检查手机网络（", "Routing failed. Check the network (") + why(e) + L.t("）", ")")));
+                    ui.post(() -> {
+                        if (request == routeGeneration) info.setText(L.t("路线规划失败：请检查手机网络（", "Routing failed. Check the network (") + why(e) + L.t("）", ")"));
+                    });
                 }
             }
         });
