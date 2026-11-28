@@ -480,11 +480,13 @@ public class MainActivity extends Activity {
             navBig.setText(s.arrived ? L.t("已到达目的地", "You have arrived") : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction);
             String road = s.uiRoad;
             String msg = s.uiMsg;
+            String routeWarning = "car".equals(s.route.profile)
+                    ? L.t("\n⚠ 驾车路线，可能经过禁止自行车的道路", "\n⚠ Driving route: some roads may prohibit bicycles") : "";
             navSmall.setText((TextUtils.isEmpty(road) ? "" : road + "\n")
                     + L.t("剩余 ", "Remaining ") + Geo.fmtDist(s.uiRem) + L.t(" · 预计 ", " · ETA ")
                     + new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(s.uiEta)) + L.t(" 到达", "")
                     + (s.simulating ? L.t(" · 模拟中", " · simulating") : "")
-                    + (TextUtils.isEmpty(msg) ? "" : "\n" + msg));
+                    + (TextUtils.isEmpty(msg) ? "" : "\n" + msg) + routeWarning);
         }
     }
 
