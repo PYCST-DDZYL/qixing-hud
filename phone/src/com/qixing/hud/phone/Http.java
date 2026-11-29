@@ -27,10 +27,9 @@ final class Http {
                 com.qixing.hud.common.L.en ? "en-US,en;q=0.9" : "zh-CN,zh;q=0.9,en;q=0.8");
         try {
             int code = c.getResponseCode();
-            InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
-            String body = in == null ? "" : readAll(in);
-            if (code >= 400) throw new IOException("HTTP " + code);
-            return body;
+            if (code < 200 || code >= 300) throw new IOException("HTTP " + code);
+            InputStream in = c.getInputStream();
+            return in == null ? "" : readAll(in);
         } finally {
             c.disconnect();
         }
@@ -47,9 +46,10 @@ final class Http {
     private static String readAll(InputStream in) throws IOException {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
-        int r;
-        while ((r = in.read(buf)) > 0) bo.write(buf, 0, r);
-        in.close();
+        try (InputStream source = in) {
+            int r;
+            while ((r = source.read(buf)) != -1) bo.write(buf, 0, r);
+        }
         return new String(bo.toByteArray(), StandardCharsets.UTF_8);
     }
 }
