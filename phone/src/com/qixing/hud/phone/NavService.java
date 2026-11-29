@@ -203,7 +203,7 @@ public class NavService extends Service {
     }
 
     boolean gpsGood() {
-        return SystemClock.elapsedRealtime() - lastGpsFixAt < 5000;
+        return lastGpsFixAt > 0 && SystemClock.elapsedRealtime() - lastGpsFixAt < 5000;
     }
 
     void setVoice(boolean on) {
@@ -325,7 +325,9 @@ public class NavService extends Service {
     /** A position recent and precise enough to start a route from. */
     boolean hasFreshFix() {
         Location l = last;
-        return l != null && ageSec(l) < 30 && (!l.hasAccuracy() || l.getAccuracy() <= 100);
+        if (l == null) return false;
+        double age = ageSec(l);
+        return age >= 0 && age < 30 && (!l.hasAccuracy() || l.getAccuracy() <= 100);
     }
 
     private void onLocation(Location loc, boolean gps) {
