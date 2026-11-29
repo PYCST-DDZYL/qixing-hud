@@ -40,8 +40,8 @@ final class HudState implements Cloneable {
             JSONObject j = new JSONObject(line);
             String type = j.optString("type");
             if ("route".equals(type)) {
-                rid = j.optInt("rid", -1);
-                routeDest = str(j, "dest");
+                int newRid = j.optInt("rid", -1);
+                String newDest = str(j, "dest");
                 JSONArray p = j.optJSONArray("pts");
                 int n = p == null ? 0 : p.length();
                 double[] la = new double[n], lo = new double[n];
@@ -50,8 +50,6 @@ final class HudState implements Cloneable {
                     la[i] = q.getDouble(0);
                     lo[i] = q.getDouble(1);
                 }
-                rlat = la;
-                rlon = lo;
                 JSONArray s = j.optJSONArray("steps");
                 int m = s == null ? 0 : s.length();
                 double[] sa = new double[m], so = new double[m], sd = new double[m];
@@ -61,6 +59,12 @@ final class HudState implements Cloneable {
                     so[i] = q.getDouble(1);
                     sd[i] = q.optDouble(2, Double.MAX_VALUE);
                 }
+                // Publish the route only after every point and turn was parsed successfully.
+                // A damaged message must not pair a new route id with the previous geometry.
+                rid = newRid;
+                routeDest = newDest;
+                rlat = la;
+                rlon = lo;
                 slat = sa;
                 slon = so;
                 salong = sd;
