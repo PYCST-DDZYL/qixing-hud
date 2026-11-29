@@ -60,18 +60,22 @@ final class Search {
                     + (haveNear ? String.format(Locale.US, "&lat=%.5f&lon=%.5f", nearLat, nearLon) : "");
             JSONArray f = new JSONObject(Http.get(url)).getJSONArray("features");
             for (int i = 0; i < f.length(); i++) {
-                JSONObject o = f.getJSONObject(i);
-                JSONArray c = o.getJSONObject("geometry").getJSONArray("coordinates");
-                JSONObject pr = o.getJSONObject("properties");
-                Place p = new Place();
-                p.lon = c.getDouble(0);
-                p.lat = c.getDouble(1);
-                String street = join(" ", pr.optString("housenumber"), pr.optString("street"));
-                p.name = pr.optString("name", "");
-                if (p.name.isEmpty()) p.name = street.isEmpty() ? pr.optString("city", L.t("未命名地点", "Unnamed place")) : street;
-                p.addr = join(", ", p.name.equals(street) ? "" : street, pr.optString("city"),
-                        pr.optString("state"), pr.optString("country"));
-                add(out, p);
+                try {
+                    JSONObject o = f.getJSONObject(i);
+                    JSONArray c = o.getJSONObject("geometry").getJSONArray("coordinates");
+                    JSONObject pr = o.getJSONObject("properties");
+                    Place p = new Place();
+                    p.lon = c.getDouble(0);
+                    p.lat = c.getDouble(1);
+                    String street = join(" ", pr.optString("housenumber"), pr.optString("street"));
+                    p.name = pr.optString("name", "");
+                    if (p.name.isEmpty()) p.name = street.isEmpty() ? pr.optString("city", L.t("未命名地点", "Unnamed place")) : street;
+                    p.addr = join(", ", p.name.equals(street) ? "" : street, pr.optString("city"),
+                            pr.optString("state"), pr.optString("country"));
+                    add(out, p);
+                } catch (Exception ignored) {
+                    // One incomplete result must not hide later valid places.
+                }
             }
         } catch (Exception e) {
             err = e;
