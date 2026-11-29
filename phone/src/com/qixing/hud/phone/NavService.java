@@ -573,8 +573,8 @@ public class NavService extends Service {
             try {
                 Route nr = Router.fetch(la, lo, dLat, dLon, dName);
                 h.post(() -> {
+                    if (!navigating || route != r) return;
                     rerouting = false;
-                    if (!navigating) return;
                     route = nr;
                     hintSeg = -1;
                     offCount = 0;
@@ -592,8 +592,8 @@ public class NavService extends Service {
                 });
             } catch (Exception e) {
                 h.post(() -> {
+                    if (!navigating || route != r) return;
                     rerouting = false;
-                    if (!navigating) return;
                     uiMsg = L.t("重新规划失败，请检查手机网络", "Rerouting failed. Check the network.");
                     msgUntil = SystemClock.elapsedRealtime() + 8000;
                     if (!rerouteFailSpoken) speak(L.t("重新规划失败，请检查手机网络", "Rerouting failed. Check the phone's network."));
