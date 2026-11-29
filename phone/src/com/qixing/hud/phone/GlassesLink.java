@@ -53,6 +53,9 @@ final class GlassesLink {
             this.sock = sock;
             this.out = out;
             this.kind = kind;
+        }
+
+        void start() {
             thread("tx-" + kind, this::senderLoop);
         }
 
@@ -185,6 +188,7 @@ final class GlassesLink {
         c.enqueue(bytes("{\"type\":\"hello\",\"v\":2}"));
         if (r != null) c.enqueue(bytes(r));
         if (s != null) c.setState(bytes(s));
+        c.start();
         // Drain whatever the glasses send so we notice when the socket dies.
         thread("rx-" + kind, () -> {
             // Read and discard without buffering lines: anything on the same Wi-Fi can connect, and
