@@ -128,25 +128,27 @@ final class Router {
 
     static List<double[]> decode(String enc) {
         List<double[]> out = new ArrayList<>();
-        int index = 0, lat = 0, lng = 0;
-        while (index < enc.length()) {
-            int b, shift = 0, result = 0;
-            do {
-                b = enc.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            lat += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-            shift = 0;
-            result = 0;
-            do {
-                b = enc.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            lng += (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
-            out.add(new double[]{lat / 1e5, lng / 1e5});
+        int[] index = {0};
+        long lat = 0, lng = 0;
+        while (index[0] < enc.length()) {
+            lat += delta(enc, index);
+            lng += delta(enc, index);
+            double la = lat / 1e5, lo = lng / 1e5;
+            if (!Coordinates.valid(la, lo)) throw new IllegalArgumentException("Invalid route coordinates");
+            out.add(new double[]{la, lo});
         }
         return out;
+    }
+
+    private static long delta(String enc, int[] index) {
+        long value = 0;
+        for (int shift = 0; shift <= 25; shift += 5) {
+            if (index[0] >= enc.length()) throw new IllegalArgumentException("Truncated route geometry");
+            int b = enc.charAt(index[0]++) - 63;
+            if (b < 0 || b > 63) throw new IllegalArgumentException("Invalid route geometry");
+            value |= (long) (b & 31) << shift;
+            if (b < 32) return (value & 1) != 0 ? ~(value >> 1) : value >> 1;
+        }
+        throw new IllegalArgumentException("Route coordinate is too long");
     }
 }
