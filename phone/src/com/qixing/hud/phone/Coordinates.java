@@ -16,9 +16,14 @@ final class Coordinates {
         if (!m.matches()) return null;
         double lat = Double.parseDouble(m.group(1));
         double lon = Double.parseDouble(m.group(2));
-        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+        if (!valid(lat, lon)) {
             throw new IllegalArgumentException("Latitude must be -90 to 90; longitude must be -180 to 180.");
         }
         return new double[]{lat, lon};
+    }
+
+    static boolean valid(double lat, double lon) {
+        return Double.isFinite(lat) && Double.isFinite(lon)
+                && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
     }
 }

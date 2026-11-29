@@ -117,6 +117,8 @@ final class Search {
     }
 
     private static void add(List<Place> out, Place p) {
+        if (!Coordinates.valid(p.lat, p.lon)) return;
+        if (p.name == null || p.name.trim().isEmpty()) p.name = L.t("未命名地点", "Unnamed place");
         for (Place o : out) {
             if (Geo.dist(o.lat, o.lon, p.lat, p.lon) < 40 && o.name.equalsIgnoreCase(p.name)) return;
         }

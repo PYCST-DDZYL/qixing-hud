@@ -32,6 +32,9 @@ public final class CoordinatesTest {
         invalid("0,-181");
         invalid("100,200");
         invalid("1000,2000");
+        check(!Coordinates.valid(Double.NaN, 0), "NaN latitude must be rejected");
+        check(!Coordinates.valid(0, Double.POSITIVE_INFINITY), "infinite longitude must be rejected");
+        check(Coordinates.valid(-90, 180), "boundary coordinates should be valid");
         System.out.println("CoordinatesTest OK");
     }
 }
