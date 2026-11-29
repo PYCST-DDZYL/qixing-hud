@@ -87,18 +87,22 @@ final class Search {
                         nearLon - 0.6, nearLat + 0.6, nearLon + 0.6, nearLat - 0.6) : "");
                 JSONArray a = new JSONArray(Http.get(url));
                 for (int i = 0; i < a.length(); i++) {
-                    JSONObject o = a.getJSONObject(i);
-                    Place p = new Place();
-                    p.lat = o.getDouble("lat");
-                    p.lon = o.getDouble("lon");
-                    String disp = o.optString("display_name", "");
-                    p.name = o.optString("name", "");
-                    if (p.name.isEmpty()) {
-                        int k = disp.indexOf(',');
-                        p.name = k > 0 ? disp.substring(0, k) : disp;
+                    try {
+                        JSONObject o = a.getJSONObject(i);
+                        Place p = new Place();
+                        p.lat = o.getDouble("lat");
+                        p.lon = o.getDouble("lon");
+                        String disp = o.optString("display_name", "");
+                        p.name = o.optString("name", "");
+                        if (p.name.isEmpty()) {
+                            int k = disp.indexOf(',');
+                            p.name = k > 0 ? disp.substring(0, k) : disp;
+                        }
+                        p.addr = disp;
+                        add(out, p);
+                    } catch (Exception ignored) {
+                        // Ignore a broken entry and keep the remaining fallback results.
                     }
-                    p.addr = disp;
-                    add(out, p);
                 }
             } catch (Exception e) {
                 if (err == null) err = e;
