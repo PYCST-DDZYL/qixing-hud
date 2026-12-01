@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private BaseAdapter adapter;
     private Location nearLoc;
     private final List<Search.Place> places = new ArrayList<>();
-    private TextView statusText, info, navBig, navSmall, stopBtn, settingsBtn;
+    private TextView statusText, info, navMode, navBig, navSmall, stopBtn, settingsBtn;
     private GradientDrawable statusDot;
     private LinearLayout searchRow, settingsPanel;
     private View navSpacer, settingsSpacer;
@@ -237,10 +237,12 @@ public class MainActivity extends Activity {
         ng.setCornerRadius(dp(18));
         navPanel.setBackground(ng);
         navPanel.setPadding(dp(18), dp(18), dp(18), dp(18));
+        navMode = text(13, GREEN, true);
+        navPanel.addView(navMode);
         navBig = text(34, Color.WHITE, true);
         navSmall = text(16, 0xFFD8F5E3, false);
         navSmall.setLineSpacing(dp(3), 1f);
-        navPanel.addView(navBig);
+        navPanel.addView(navBig, lp(-1, -2, 0, 6));
         navPanel.addView(navSmall, lp(-1, -2, 0, 6));
         TextView glassesNote = text(13, 0xFFA8E6C1, false);
         glassesNote.setText(L.t("眼镜上同步显示转向", "Turns are shown on your glasses"));
@@ -479,6 +481,8 @@ public class MainActivity extends Activity {
         statusText.setText(g + "  ·  " + p + (simMode ? L.t("  ·  模拟模式", "  ·  simulation") : ""));
         statusDot.setColor(glasses && located ? GREEN : glasses || located ? AMBER : GREY);
         if (s.navigating && s.route != null) {
+            navMode.setText(Router.profileName(s.route.profile) + L.t("路线", " route"));
+            navMode.setTextColor("bike".equals(s.route.profile) ? GREEN : AMBER);
             navBig.setText(s.arrived ? L.t("已到达目的地", "You have arrived") : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction);
             String road = s.uiRoad;
             String msg = s.uiMsg;
