@@ -109,10 +109,9 @@ final class Search {
             }
         }
         if (out.isEmpty() && err != null) throw err;
-        if (haveNear) {
-            final double la = nearLat, lo = nearLon;
-            out.sort((x, y) -> Double.compare(Geo.dist(la, lo, x.lat, x.lon), Geo.dist(la, lo, y.lat, y.lon)));
-        }
+        // Photon and Nominatim already rank by text relevance with the nearby bias above.
+        // Sorting everything by distance can put a vaguely named local place ahead of an exact
+        // match in the city the rider searched for.
         return out;
     }
 
