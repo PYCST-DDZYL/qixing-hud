@@ -728,7 +728,8 @@ public class MainActivity extends Activity {
             for (int i = 0; i < old.length() && a.length() < 10; i++) {
                 try {
                     Search.Place o = Search.Place.fromJson(old.getJSONObject(i));
-                    if (Geo.dist(o.lat, o.lon, p.lat, p.lon) > 30) a.put(o.toJson());
+                    // Different shops in the same building are still different destinations.
+                    if (!samePlace(o, p)) a.put(o.toJson());
                 } catch (Exception ignored) {
                     // Drop only the broken entry; retain valid ride history.
                 }
