@@ -634,7 +634,8 @@ public class MainActivity extends Activity {
             String rs = sp.getString("resume", null);
             if (rs != null && (s == null || !s.navigating)) {
                 org.json.JSONObject o = new org.json.JSONObject(rs);
-                if (System.currentTimeMillis() - o.optLong("t") < 6 * 3600 * 1000L) {
+                long age = System.currentTimeMillis() - o.optLong("t");
+                if (age >= 0 && age < 6 * 3600 * 1000L) {
                     resume = Search.Place.fromJson(o);
                     resume.addr = L.t("上次导航没有结束，点这里从当前位置继续", "The last ride did not finish. Tap to continue from here.");
                     resume.resume = true;
