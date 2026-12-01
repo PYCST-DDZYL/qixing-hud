@@ -9,6 +9,9 @@ public final class RouteQualityTest {
         r.buildCum();
         if (!r.endsNear(37.7749, -122.4194, 500)) throw new AssertionError("matching endpoint");
         if (r.endsNear(37.80, -122.47, 500)) throw new AssertionError("wrong endpoint");
+        if (Route.durationOrEstimate(120, 900) != 120) throw new AssertionError("server duration");
+        if (Route.durationOrEstimate(0, 900) != 200) throw new AssertionError("missing duration");
+        if (Route.durationOrEstimate(Double.NaN, 900) != 200) throw new AssertionError("invalid duration");
         System.out.println("RouteQualityTest OK");
     }
 }

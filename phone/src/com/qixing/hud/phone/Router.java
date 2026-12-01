@@ -84,7 +84,8 @@ final class Router {
             route.lon[i] = pts.get(i)[1];
         }
         route.buildCum();
-        route.totalDur = r.optDouble("duration", 0);
+        if (!(route.totalDist > 0)) throw new IOException(L.t("路线为空", "empty route"));
+        route.totalDur = Route.durationOrEstimate(r.optDouble("duration", 0), route.totalDist);
 
         JSONArray legs = r.getJSONArray("legs");
         // Where each maneuver sits along the route comes from summing OSRM's step distances, not

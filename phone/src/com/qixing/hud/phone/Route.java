@@ -49,6 +49,10 @@ final class Route {
         return n >= 2 && Geo.dist(lat[n - 1], lon[n - 1], destLat, destLon) <= metres;
     }
 
+    static double durationOrEstimate(double seconds, double metres) {
+        return Double.isFinite(seconds) && seconds > 0 ? seconds : metres / 4.5;
+    }
+
     /** Within this many metres of the route counts as back on it. */
     static final double REJOIN = 30;
 
