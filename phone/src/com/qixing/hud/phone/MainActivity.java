@@ -468,14 +468,16 @@ public class MainActivity extends Activity {
         int w = s.link.count("wifi"), bt = s.link.count("bt");
         boolean glasses = w + bt > 0;
         Location l = s.last;
-        boolean gps = s.gpsGood() && l != null;
+        boolean located = s.hasFreshFix();
+        boolean gps = located && s.gpsGood();
         String g = glasses ? L.t("眼镜已连接", "Glasses connected")
                 : L.t("眼镜未连接 · 打开手机蓝牙即可", "Glasses not connected · turn on Bluetooth");
         if (!glasses && !s.link.btError.isEmpty()) g += L.t("（蓝牙：", " (Bluetooth: ") + s.link.btError + L.t("）", ")");
-        String p = gps ? L.t("GPS ", "GPS ") + Math.round(l.getAccuracy()) + L.t(" 米", " m")
-                : L.t("GPS 定位中…", "GPS locating…");
+        String p = located ? (gps ? "GPS " : L.t("当前位置 ", "Location "))
+                + Math.round(l.hasAccuracy() ? l.getAccuracy() : 0) + L.t(" 米", " m")
+                : L.t("正在定位…", "Locating…");
         statusText.setText(g + "  ·  " + p + (simMode ? L.t("  ·  模拟模式", "  ·  simulation") : ""));
-        statusDot.setColor(glasses && gps ? GREEN : glasses || gps ? AMBER : GREY);
+        statusDot.setColor(glasses && located ? GREEN : glasses || located ? AMBER : GREY);
         if (s.navigating && s.route != null) {
             navBig.setText(s.arrived ? L.t("已到达目的地", "You have arrived") : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction);
             String road = s.uiRoad;
