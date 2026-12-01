@@ -493,9 +493,12 @@ public class MainActivity extends Activity {
     private final Runnable refresh = new Runnable() {
         @Override
         public void run() {
-            // The list is often built before the first fix arrives: add the distances once it does.
-            if (nearLoc == null && NavService.I != null && NavService.I.last != null && !places.isEmpty()) {
-                nearLoc = NavService.I.last;
+            // Refresh distances as the rider moves, and remove them when the fix becomes stale.
+            NavService service = NavService.I;
+            Location fresh = service != null && service.hasFreshFix() ? service.last : null;
+            if (!places.isEmpty() && ((nearLoc == null) != (fresh == null)
+                    || (nearLoc != null && fresh != null && nearLoc.distanceTo(fresh) >= 20))) {
+                nearLoc = fresh;
                 adapter.notifyDataSetChanged();
             }
             refreshStatus();
