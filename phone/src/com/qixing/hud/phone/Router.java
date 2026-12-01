@@ -54,6 +54,8 @@ final class Router {
     private static Route finish(String raw, String profile, String destName, double toLat, double toLon)
             throws Exception {
         Route r = parse(raw);
+        if (!r.endsNear(toLat, toLon, 500))
+            throw new IOException(L.t("路线终点离目的地太远", "route ends too far from destination"));
         r.raw = raw;
         r.profile = profile;
         r.destName = destName == null ? "" : destName;

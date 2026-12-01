@@ -716,7 +716,7 @@ public class NavService extends Service {
             if (nl <= 0) return null;
             Route r = Router.fromSaved(s.substring(nl + 1), s.substring(0, nl), destName, lat, lon);
             // Only if it really leads to the same place.
-            return Geo.dist(r.lat[r.size() - 1], r.lon[r.size() - 1], lat, lon) < 500 ? r : null;
+            return r.endsNear(lat, lon, 500) ? r : null;
         } catch (Exception e) {
             return null;
         }

@@ -44,6 +44,11 @@ final class Route {
         totalDist = n > 0 ? cum[n - 1] : 0;
     }
 
+    boolean endsNear(double destLat, double destLon, double metres) {
+        int n = size();
+        return n >= 2 && Geo.dist(lat[n - 1], lon[n - 1], destLat, destLon) <= metres;
+    }
+
     /** Within this many metres of the route counts as back on it. */
     static final double REJOIN = 30;
 
