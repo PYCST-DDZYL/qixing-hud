@@ -34,6 +34,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -63,6 +64,7 @@ public class MainActivity extends Activity {
     private boolean settingsOpen, simMode, wasNav;
     private CheckBox voice;
     private LinearLayout navPanel;
+    private ProgressBar navProgress;
     private Route pending;
     private Search.Place pendingPlace;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -247,6 +249,11 @@ public class MainActivity extends Activity {
         navSmall.setLineSpacing(dp(3), 1f);
         navPanel.addView(navBig, lp(-1, -2, 0, 6));
         navPanel.addView(navSmall, lp(-1, -2, 0, 6));
+        navProgress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        navProgress.setMax(1000);
+        navProgress.setProgressTintList(ColorStateList.valueOf(GREEN));
+        navProgress.setProgressBackgroundTintList(ColorStateList.valueOf(0xFF315A43));
+        navPanel.addView(navProgress, lp(-1, dp(6), 0, 12));
         navWarning = text(14, AMBER, true);
         navWarning.setText(L.t("⚠ 驾车路线可能经过禁止自行车的道路", "⚠ Driving route may use roads closed to bicycles"));
         navWarning.setBackground(shape(0xFF3A3014, 10));
@@ -508,6 +515,8 @@ public class MainActivity extends Activity {
         if (s.navigating && s.route != null) {
             navMode.setText(Router.profileName(s.route.profile) + L.t("路线", " route"));
             navMode.setTextColor("bike".equals(s.route.profile) ? GREEN : AMBER);
+            double fraction = s.route.totalDist > 0 ? 1 - s.uiRem / s.route.totalDist : 0;
+            navProgress.setProgress((int) Math.round(Math.max(0, Math.min(1, fraction)) * 1000));
             String nextTurn = s.arrived ? L.t("已到达目的地", "You have arrived")
                     : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction;
             navBig.setText(nextTurn);
