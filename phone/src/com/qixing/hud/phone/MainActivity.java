@@ -242,6 +242,7 @@ public class MainActivity extends Activity {
         navMode = text(13, GREEN, true);
         navPanel.addView(navMode);
         navBig = text(34, Color.WHITE, true);
+        navBig.setMaxLines(3); // Keep long street or roundabout instructions visible on narrow phones.
         navSmall = text(16, 0xFFD8F5E3, false);
         navSmall.setLineSpacing(dp(3), 1f);
         navPanel.addView(navBig, lp(-1, -2, 0, 6));
@@ -507,7 +508,10 @@ public class MainActivity extends Activity {
         if (s.navigating && s.route != null) {
             navMode.setText(Router.profileName(s.route.profile) + L.t("路线", " route"));
             navMode.setTextColor("bike".equals(s.route.profile) ? GREEN : AMBER);
-            navBig.setText(s.arrived ? L.t("已到达目的地", "You have arrived") : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction);
+            String nextTurn = s.arrived ? L.t("已到达目的地", "You have arrived")
+                    : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction;
+            navBig.setText(nextTurn);
+            navBig.setTextSize(nextTurn.length() > 18 ? 26 : nextTurn.length() > 13 ? 30 : 34);
             String road = s.uiRoad;
             String msg = s.uiMsg;
             navWarning.setVisibility("car".equals(s.route.profile) ? View.VISIBLE : View.GONE);
