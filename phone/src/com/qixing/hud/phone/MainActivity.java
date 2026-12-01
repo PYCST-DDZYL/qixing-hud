@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     private BaseAdapter adapter;
     private Location nearLoc;
     private final List<Search.Place> places = new ArrayList<>();
-    private TextView statusText, info, navMode, navBig, navSmall, stopBtn, settingsBtn;
+    private TextView statusText, info, navMode, navBig, navSmall, navWarning, stopBtn, settingsBtn;
     private GradientDrawable statusDot;
     private LinearLayout searchRow, settingsPanel;
     private View navSpacer, settingsSpacer;
@@ -244,6 +244,11 @@ public class MainActivity extends Activity {
         navSmall.setLineSpacing(dp(3), 1f);
         navPanel.addView(navBig, lp(-1, -2, 0, 6));
         navPanel.addView(navSmall, lp(-1, -2, 0, 6));
+        navWarning = text(14, AMBER, true);
+        navWarning.setText(L.t("⚠ 驾车路线可能经过禁止自行车的道路", "⚠ Driving route may use roads closed to bicycles"));
+        navWarning.setBackground(shape(0xFF3A3014, 10));
+        navWarning.setPadding(dp(10), dp(8), dp(10), dp(8));
+        navPanel.addView(navWarning, lp(-1, -2, 0, 10));
         TextView glassesNote = text(13, 0xFFA8E6C1, false);
         glassesNote.setText(L.t("眼镜上同步显示转向", "Turns are shown on your glasses"));
         navPanel.addView(glassesNote, lp(-1, -2, 0, 12));
@@ -486,13 +491,12 @@ public class MainActivity extends Activity {
             navBig.setText(s.arrived ? L.t("已到达目的地", "You have arrived") : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction);
             String road = s.uiRoad;
             String msg = s.uiMsg;
-            String routeWarning = "car".equals(s.route.profile)
-                    ? L.t("\n⚠ 驾车路线，可能经过禁止自行车的道路", "\n⚠ Driving route: some roads may prohibit bicycles") : "";
+            navWarning.setVisibility("car".equals(s.route.profile) ? View.VISIBLE : View.GONE);
             navSmall.setText((TextUtils.isEmpty(road) ? "" : road + "\n")
                     + L.t("剩余 ", "Remaining ") + Geo.fmtDist(s.uiRem) + L.t(" · 预计 ", " · ETA ")
                     + new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(s.uiEta)) + L.t(" 到达", "")
                     + (s.simulating ? L.t(" · 模拟中", " · simulating") : "")
-                    + (TextUtils.isEmpty(msg) ? "" : "\n" + msg) + routeWarning);
+                    + (TextUtils.isEmpty(msg) ? "" : "\n" + msg));
         }
     }
 
