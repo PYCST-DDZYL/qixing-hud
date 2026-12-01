@@ -83,8 +83,7 @@ final class Search {
         if (out.size() < 3) {
             try {
                 String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&q=" + Http.enc(q)
-                        + (haveNear ? String.format(Locale.US, "&viewbox=%.4f,%.4f,%.4f,%.4f&bounded=0",
-                        nearLon - 0.6, nearLat + 0.6, nearLon + 0.6, nearLat - 0.6) : "");
+                        + (haveNear ? viewbox(nearLat, nearLon) : "");
                 JSONArray a = new JSONArray(Http.get(url));
                 for (int i = 0; i < a.length(); i++) {
                     try {
@@ -122,6 +121,12 @@ final class Search {
             if (Geo.dist(o.lat, o.lon, p.lat, p.lon) < 40 && o.name.equalsIgnoreCase(p.name)) return;
         }
         out.add(p);
+    }
+
+    static String viewbox(double lat, double lon) {
+        if (!Coordinates.valid(lat, lon) || lon - 0.6 < -180 || lon + 0.6 > 180) return "";
+        return String.format(Locale.US, "&viewbox=%.4f,%.4f,%.4f,%.4f&bounded=0",
+                lon - 0.6, Math.min(90, lat + 0.6), lon + 0.6, Math.max(-90, lat - 0.6));
     }
 
     private static String join(String sep, String... parts) {
