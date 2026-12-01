@@ -31,11 +31,14 @@ final class Search {
         }
 
         static Place fromJson(JSONObject o) {
+            if (!o.has("lat") || !o.has("lon")) throw new IllegalArgumentException("Missing place coordinates");
             Place p = new Place();
             p.name = o.optString("name");
             p.addr = o.optString("addr");
             p.lat = o.optDouble("lat");
             p.lon = o.optDouble("lon");
+            if (!Coordinates.valid(p.lat, p.lon) || p.name.trim().isEmpty())
+                throw new IllegalArgumentException("Invalid saved place");
             return p;
         }
     }

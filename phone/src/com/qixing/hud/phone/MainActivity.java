@@ -649,10 +649,14 @@ public class MainActivity extends Activity {
         try {
             JSONArray a = new JSONArray(sp.getString("recent", "[]"));
             for (int i = 0; i < a.length(); i++) {
-                Search.Place p = Search.Place.fromJson(a.getJSONObject(i));
-                boolean saved = false;
-                for (Search.Place f : favs) if (samePlace(f, p)) saved = true;
-                if (!saved) r.add(p);
+                try {
+                    Search.Place p = Search.Place.fromJson(a.getJSONObject(i));
+                    boolean saved = false;
+                    for (Search.Place f : favs) if (samePlace(f, p)) saved = true;
+                    if (!saved) r.add(p);
+                } catch (Exception ignored) {
+                    // One damaged saved entry must not hide the rest.
+                }
             }
         } catch (Exception ignored) {
         }
@@ -678,9 +682,13 @@ public class MainActivity extends Activity {
         try {
             JSONArray a = new JSONArray(getSharedPreferences("p", MODE_PRIVATE).getString("fav", "[]"));
             for (int i = 0; i < a.length(); i++) {
-                Search.Place p = Search.Place.fromJson(a.getJSONObject(i));
-                p.fav = true;
-                r.add(p);
+                try {
+                    Search.Place p = Search.Place.fromJson(a.getJSONObject(i));
+                    p.fav = true;
+                    r.add(p);
+                } catch (Exception ignored) {
+                    // Keep the other favourites when one old record is damaged.
+                }
             }
         } catch (Exception ignored) {
         }
@@ -718,8 +726,12 @@ public class MainActivity extends Activity {
             JSONArray a = new JSONArray();
             a.put(p.toJson());
             for (int i = 0; i < old.length() && a.length() < 10; i++) {
-                Search.Place o = Search.Place.fromJson(old.getJSONObject(i));
-                if (Geo.dist(o.lat, o.lon, p.lat, p.lon) > 30) a.put(o.toJson());
+                try {
+                    Search.Place o = Search.Place.fromJson(old.getJSONObject(i));
+                    if (Geo.dist(o.lat, o.lon, p.lat, p.lon) > 30) a.put(o.toJson());
+                } catch (Exception ignored) {
+                    // Drop only the broken entry; retain valid ride history.
+                }
             }
             sp.edit().putString("recent", a.toString()).apply();
         } catch (Exception ignored) {
