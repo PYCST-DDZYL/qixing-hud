@@ -579,7 +579,8 @@ public class MainActivity extends Activity {
         }
         info.setText(L.t("正在搜索…", "Searching…"));
         NavService s = NavService.I;
-        final Location near = s == null ? null : s.last;
+        // A cached or rough fix can bias Photon toward the wrong city.
+        final Location near = s != null && s.hasFreshFix() ? s.last : null;
         bg.execute(() -> {
             try {
                 List<Search.Place> r = Search.search(q,
