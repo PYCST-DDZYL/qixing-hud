@@ -228,6 +228,11 @@ public class NavService extends Service {
             msgUntil = 0;
             notifTitle = null;
             prompts.clear();
+            uiAction = "";
+            uiRoad = "";
+            uiMdist = 0;
+            uiRem = r.totalDist;
+            uiEta = System.currentTimeMillis() + (long) (r.totalDur * 1000);
             uiMsg = "";
             sendRoute(r);
             if (!sim) saveResume(r);

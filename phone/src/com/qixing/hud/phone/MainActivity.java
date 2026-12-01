@@ -518,6 +518,7 @@ public class MainActivity extends Activity {
             double fraction = s.route.totalDist > 0 ? 1 - s.uiRem / s.route.totalDist : 0;
             navProgress.setProgress((int) Math.round(Math.max(0, Math.min(1, fraction)) * 1000));
             String nextTurn = s.arrived ? L.t("已到达目的地", "You have arrived")
+                    : s.uiAction.isEmpty() ? L.t("正在等待定位…", "Waiting for location…")
                     : Geo.fmtDist(s.uiMdist) + "  " + s.uiAction;
             navBig.setText(nextTurn);
             navBig.setTextSize(nextTurn.length() > 18 ? 26 : nextTurn.length() > 13 ? 30 : 34);
