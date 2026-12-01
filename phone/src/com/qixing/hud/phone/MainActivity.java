@@ -580,6 +580,8 @@ public class MainActivity extends Activity {
             showRecents();
             return;
         }
+        places.clear();
+        adapter.notifyDataSetChanged();
         info.setText(L.t("正在搜索…", "Searching…"));
         NavService s = NavService.I;
         // A cached or rough fix can bias Photon toward the wrong city.
