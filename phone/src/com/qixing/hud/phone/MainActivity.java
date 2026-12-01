@@ -20,6 +20,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -54,7 +56,7 @@ public class MainActivity extends Activity {
     private BaseAdapter adapter;
     private Location nearLoc;
     private final List<Search.Place> places = new ArrayList<>();
-    private TextView statusText, info, navMode, navBig, navSmall, navWarning, stopBtn, settingsBtn;
+    private TextView statusText, info, navMode, navBig, navSmall, navWarning, stopBtn, settingsBtn, clearBtn;
     private GradientDrawable statusDot;
     private LinearLayout searchRow, settingsPanel;
     private View navSpacer, settingsSpacer;
@@ -287,6 +289,23 @@ public class MainActivity extends Activity {
             return false;
         });
         searchRow.addView(query, new LinearLayout.LayoutParams(0, -2, 1));
+        clearBtn = button("×", 0, TEXT2, 0, 48, v -> {
+            query.setText("");
+            hideKeyboard();
+            showRecents();
+        });
+        clearBtn.setContentDescription(L.t("清除搜索", "Clear search"));
+        clearBtn.setVisibility(View.GONE);
+        query.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchGeneration++;
+                routeGeneration++;
+                clearBtn.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+        searchRow.addView(clearBtn);
         searchRow.addView(button(L.t("搜索", "Search"), GREEN, ON_GREEN, 0, 48, v -> doSearch()));
         root.addView(searchRow, lp(-1, -2, 0, 12));
 
