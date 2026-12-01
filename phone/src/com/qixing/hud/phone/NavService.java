@@ -682,8 +682,7 @@ public class NavService extends Service {
         net.execute(() -> {
             try {
                 if (raw == null || raw.isEmpty()) return;
-                java.nio.file.Files.write(f.toPath(),
-                        (profile + "\n" + raw).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                SavedRouteStore.write(f, profile + "\n" + raw);
             } catch (Exception e) {
                 Log.w(TAG, "save route: " + e);
             }
@@ -695,8 +694,11 @@ public class NavService extends Service {
         final java.io.File f = savedRouteFile(this);
         try {
             net.execute(() -> {
-                //noinspection ResultOfMethodCallIgnored
-                f.delete();
+                try {
+                    SavedRouteStore.clear(f);
+                } catch (Exception e) {
+                    Log.w(TAG, "clear saved route: " + e);
+                }
             });
         } catch (Exception ignored) {
         }
