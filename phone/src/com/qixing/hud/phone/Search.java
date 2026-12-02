@@ -84,6 +84,7 @@ final class Search {
             err = e;
         }
         if (out.size() < 3) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Search superseded");
             try {
                 String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&q=" + Http.enc(q)
                         + (haveNear ? viewbox(nearLat, nearLon) : "");

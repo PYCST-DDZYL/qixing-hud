@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 public class MainActivity extends Activity {
     private EditText query;
@@ -68,7 +69,8 @@ public class MainActivity extends Activity {
     private Route pending;
     private Search.Place pendingPlace;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final ExecutorService bg = Executors.newSingleThreadExecutor();
+    private final ExecutorService bg = Executors.newFixedThreadPool(2);
+    private Future<?> searchTask, routeTask;
     private boolean serviceStarted;
     private boolean testHandled;
     private int searchGeneration;
@@ -91,6 +93,8 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         searchGeneration++;
         routeGeneration++;
+        if (searchTask != null) searchTask.cancel(true);
+        if (routeTask != null) routeTask.cancel(true);
         ui.removeCallbacksAndMessages(null);
         bg.shutdownNow();
         super.onDestroy();
@@ -309,6 +313,8 @@ public class MainActivity extends Activity {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchGeneration++;
                 routeGeneration++;
+                if (searchTask != null) searchTask.cancel(true);
+                if (routeTask != null) routeTask.cancel(true);
                 clearBtn.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
             }
             @Override public void afterTextChanged(Editable s) {}
@@ -617,6 +623,8 @@ public class MainActivity extends Activity {
     private void doSearch() {
         final int request = ++searchGeneration;
         routeGeneration++; // A new destination search supersedes a route still being planned.
+        if (searchTask != null) searchTask.cancel(true);
+        if (routeTask != null) routeTask.cancel(true);
         final String q = query.getText().toString().trim();
         hideKeyboard();
         if (q.isEmpty()) {
@@ -629,7 +637,7 @@ public class MainActivity extends Activity {
         NavService s = NavService.I;
         // A cached or rough fix can bias Photon toward the wrong city.
         final Location near = s != null && s.hasFreshFix() ? s.last : null;
-        bg.execute(() -> {
+        searchTask = bg.submit(() -> {
             try {
                 List<Search.Place> r = Search.search(q,
                         near == null ? 0 : near.getLatitude(), near == null ? 0 : near.getLongitude(), near != null);
@@ -666,6 +674,7 @@ public class MainActivity extends Activity {
 
     private void showRecents() {
         searchGeneration++; // Returning to saved places cancels any search result still in flight.
+        if (searchTask != null) searchTask.cancel(true);
         List<Search.Place> r = new ArrayList<>();
         NavService s = NavService.I;
         SharedPreferences sp = getSharedPreferences("p", MODE_PRIVATE);
@@ -796,9 +805,10 @@ public class MainActivity extends Activity {
         }
         info.setText(L.t("正在规划去 ", "Planning a route to ") + p.name + L.t(" 的骑行路线…", " …"));
         final int request = ++routeGeneration;
+        if (routeTask != null) routeTask.cancel(true);
         pending = null;
         setButtons();
-        bg.execute(() -> {
+        routeTask = bg.submit(() -> {
             try {
                 Route r = Router.fetch(l.getLatitude(), l.getLongitude(), p.lat, p.lon, p.name);
                 ui.post(() -> {

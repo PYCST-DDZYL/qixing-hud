@@ -32,6 +32,7 @@ final class Router {
             throws IOException {
         IOException last = null;
         for (String[] s : SERVERS) {
+            if (Thread.currentThread().isInterrupted()) throw new IOException("Route request superseded");
             String url = s[1] + String.format(Locale.US, "%.6f,%.6f;%.6f,%.6f", fromLon, fromLat, toLon, toLat)
                     + "?overview=full&geometries=polyline&steps=true&alternatives=false";
             try {
