@@ -252,7 +252,8 @@ public class NavService extends Service {
                 h.removeCallbacks(simTick);
                 h.post(simTick);
             } else if (last != null) {
-                onLocation(last, false);
+                // Initialize the new route from the current fix without treating it as a new fix.
+                processNav(last, false);
             }
         });
     }
@@ -336,6 +337,12 @@ public class NavService extends Service {
     }
 
     private void onLocation(Location loc, boolean gps) {
+        Location previous = last;
+        if (previous != null && loc.getElapsedRealtimeNanos() <= previous.getElapsedRealtimeNanos()) {
+            // Providers can deliver an older cached fix after a newer one. It must not move the
+            // rider backwards or count twice toward an off-route decision.
+            return;
+        }
         if (!gps && gpsGood()) return; // GPS is better whenever we have it
         if (navigating && !simulating) {
             // While riding, a bad fix is worse than no fix: it would move the rider on the map,
