@@ -27,6 +27,7 @@ import java.io.BufferedReader;
 import java.io.Closeable;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -444,10 +445,16 @@ public class HudService extends Service {
         try {
             s.setSoTimeout(10000);
             BufferedReader br = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
-            String req = br.readLine();
+            String req = readHttpLine(br);
+            if (req == null) return;
             String l;
-            while ((l = br.readLine()) != null && !l.isEmpty()) {
-                // skip headers
+            int headerBytes = 0, headerLines = 0;
+            while (true) {
+                l = readHttpLine(br);
+                if (l == null) return;
+                if (l.isEmpty()) break;
+                headerBytes += l.length();
+                if (++headerLines > 100 || headerBytes > 16384) throw new IOException("HTTP headers too large");
             }
             OutputStream out = s.getOutputStream();
             String path = req == null ? "/" : req.split(" ").length > 1 ? req.split(" ")[1] : "/";
@@ -489,6 +496,17 @@ public class HudService extends Service {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /** A browser request must not grow an unbounded line in the glasses' small heap. */
+    private static String readHttpLine(BufferedReader in) throws IOException {
+        StringBuilder line = new StringBuilder();
+        int ch, bytes = 0;
+        while ((ch = in.read()) != -1 && ch != '\n') {
+            if (++bytes > 4096) throw new IOException("HTTP line too long");
+            if (ch != '\r') line.append((char) ch);
+        }
+        return ch == -1 && line.length() == 0 ? null : line.toString();
     }
 
     static String findLocalIp() {
