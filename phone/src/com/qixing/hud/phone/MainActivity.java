@@ -794,14 +794,21 @@ public class MainActivity extends Activity {
         NavService s = NavService.I;
         Location l = s == null ? null : s.last;
         if (l == null) {
-            Toast.makeText(this, L.t("还没有定位到你的位置，请到室外稍等几秒", "No position yet. Go outdoors and wait a few seconds."), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, simMode
+                    ? L.t("模拟预览需要一个起点位置；请先让手机定位一次", "Simulation needs a starting point. Let the phone locate once first.")
+                    : L.t("还没有定位到你的位置，请到室外稍等几秒", "No position yet. Go outdoors and wait a few seconds."),
+                    Toast.LENGTH_LONG).show();
             return;
         }
-        if (!s.hasFreshFix()) {
+        if (!simMode && !s.hasFreshFix()) {
             // The only position we have is an old or very rough one: a route from there would be wrong.
             Toast.makeText(this, L.t("当前位置还不准（是之前的旧位置），请到室外等 GPS 定位后再试",
                     "The current position is old or too rough. Wait outdoors for a GPS fix and try again."), Toast.LENGTH_LONG).show();
             return;
+        }
+        if (simMode && !s.hasFreshFix()) {
+            Toast.makeText(this, L.t("模拟将从上次定位的位置出发", "Simulation will start from the last known location."),
+                    Toast.LENGTH_LONG).show();
         }
         info.setText(L.t("正在规划去 ", "Planning a route to ") + p.name + L.t(" 的骑行路线…", " …"));
         final int request = ++routeGeneration;
