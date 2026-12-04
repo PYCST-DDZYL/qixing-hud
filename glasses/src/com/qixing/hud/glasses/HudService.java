@@ -45,6 +45,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -89,6 +90,7 @@ public class HudService extends Service {
     private volatile boolean running;
     private static final int MAX_LINE = 2 * 1024 * 1024;
     private final VoicePlayer voice = new VoicePlayer();
+    private final Semaphore httpSlots = new Semaphore(4);
     private final Map<String, Long> beacons = new ConcurrentHashMap<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private WifiManager.MulticastLock mlock;
@@ -433,7 +435,23 @@ public class HudService extends Service {
                 ss.bind(new InetSocketAddress(Proto.HTTP_PORT));
                 while (running) {
                     Socket s = ss.accept();
-                    thread("http-client", () -> serve(s));
+                    if (!httpSlots.tryAcquire()) {
+                        s.close();
+                        continue;
+                    }
+                    try {
+                        thread("http-client", () -> {
+                            try {
+                                serve(s);
+                            } finally {
+                                httpSlots.release();
+                            }
+                        });
+                    } catch (Throwable e) {
+                        httpSlots.release();
+                        s.close();
+                        Log.w(TAG, "http client thread: " + e);
+                    }
                 }
             } catch (Exception e) {
                 sleep(3000);
