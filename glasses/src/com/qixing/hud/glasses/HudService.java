@@ -93,6 +93,7 @@ public class HudService extends Service {
     private final Semaphore httpSlots = new Semaphore(4);
     private final Map<String, Long> beacons = new ConcurrentHashMap<>();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile ServerSocket httpServer;
     private WifiManager.MulticastLock mlock;
     private PowerManager pm;
     volatile String localIp = "";
@@ -142,6 +143,13 @@ public class HudService extends Service {
         running = false;
         Conn c = active.get();
         if (c != null) c.close();
+        ServerSocket server = httpServer;
+        if (server != null) {
+            try {
+                server.close();
+            } catch (IOException ignored) {
+            }
+        }
         if (mlock != null && mlock.isHeld()) mlock.release();
         voice.shutdown();
         I = null;
@@ -431,6 +439,7 @@ public class HudService extends Service {
     private void httpLoop() {
         while (running) {
             try (ServerSocket ss = new ServerSocket()) {
+                httpServer = ss;
                 ss.setReuseAddress(true);
                 ss.bind(new InetSocketAddress(Proto.HTTP_PORT));
                 while (running) {
@@ -455,6 +464,8 @@ public class HudService extends Service {
                 }
             } catch (Exception e) {
                 sleep(3000);
+            } finally {
+                httpServer = null;
             }
         }
     }
