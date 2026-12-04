@@ -25,8 +25,16 @@ public final class Geo {
 
     /** Local planar metres (east, north) of (lat,lon) relative to (lat0,lon0). */
     public static void toXY(double lat0, double lon0, double lat, double lon, double[] out) {
-        out[0] = Math.toRadians(lon - lon0) * R * Math.cos(Math.toRadians(lat0));
+        out[0] = Math.toRadians(shortLonDelta(lon0, lon)) * R * Math.cos(Math.toRadians(lat0));
         out[1] = Math.toRadians(lat - lat0) * R;
+    }
+
+    /** Signed shortest longitude difference, including across the date line. */
+    public static double shortLonDelta(double from, double to) {
+        double d = to - from;
+        if (d > 180) d -= 360;
+        else if (d < -180) d += 360;
+        return d;
     }
 
     public static String fmtDist(double m) {
