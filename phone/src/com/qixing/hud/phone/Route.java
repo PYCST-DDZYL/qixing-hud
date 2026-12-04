@@ -164,7 +164,9 @@ final class Route {
         double segLen = cum[i + 1] - cum[i];
         double t = segLen <= 0 ? 0 : (d - cum[i]) / segLen;
         out[0] = lat[i] + t * (lat[i + 1] - lat[i]);
-        out[1] = lon[i] + t * (lon[i + 1] - lon[i]);
+        out[1] = lon[i] + t * Geo.shortLonDelta(lon[i], lon[i + 1]);
+        if (out[1] > 180) out[1] -= 360;
+        else if (out[1] < -180) out[1] += 360;
         out[2] = Geo.bearing(lat[i], lon[i], lat[i + 1], lon[i + 1]);
     }
 
